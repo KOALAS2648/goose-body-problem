@@ -8,10 +8,14 @@ import os;
 import utils;
 fn main()
 {
+    var flags: u8 = 0x01;
     let argv = args();
     var debug_flag:bool;
     if argv.len > 1{debug_flag = argv[1] == "--debug" ||  argv[1] =="-d" ;} else {debug_flag = false;}
-    
+    if debug_flag 
+    {
+        flags = flags ^ 0x01; // flags | 0b00000001
+    }
     var ship1 = spaceship::Spaceship{pos:vec2<i16>{x:150,y:300}, radius:50, vel_vec: vec2<f64>{1, 12}, color:ui::Color{255, 43, 54, 255}};
     //var ship2 = spaceship::Spaceship{pos:vec2<i16>{x:150,y:300}, radius:50, vel_vec: vec2<f64>{1, 0}, color:ui::Color{255, 43, 54, 255}};
 
@@ -49,15 +53,6 @@ fn main()
                 create_spaceship(start_mouse_pos, gfx::mouse_pos(), spaceship_list);
             }
             
-            /*if gfx::mouse_pressed(gfx::MOUSE_LEFT) && !mouse_down_flag{
-                mouse_down_flag = true;
-                print("down");
-                start_mouse_pos = gfx::mouse_pos();
-            }
-            if gfx::mouse_released(gfx::MOUSE_LEFT) && mouse_down_flag{
-                print("mouse realeased");
-                mouse_down_flag = false;
-            }*/
         }
         let current_time = gfx::time();
         let delta = current_time - previous_time;
@@ -66,13 +61,7 @@ fn main()
             continue;
         }
         frame_number++;
-        if debug_flag {print("-------------------------NEW FRAME--------------", frame_number); 
-            print("---------game events----------");
-            for event in gfx::events() {
-                print(event.kind);
-            }
-            print("---------------------------------");
-        } // all the logic will happen after this loop
+        if debug_flag {print("-------------------------NEW FRAME--------------", frame_number);} // all the logic will happen after this loop
         
         
         previous_time = current_time;
@@ -95,11 +84,10 @@ fn main()
             }
             
             if spaceship_list.len > 0 {
-                draw_spaceships(ctx, spaceship_list, planet, GRAVITY, gfx::screen_size());
+                draw_spaceships(ctx, spaceship_list, planet, GRAVITY, gfx::screen_size(), flags);
                 if debug_flag{
-                    print("spaceship x : ", spaceship_list[counter].pos.x);
-                    print("spaceship y : ", spaceship_list[counter].pos.y);
-                    print("spaceship force : ", spaceship_list[counter].vel_vec);
+                    
+                   
                 }
             }
             
@@ -118,13 +106,22 @@ fn main()
 
 }
 
-fn draw_spaceships(ctx: ui::Context, spaceship_list : spaceship::Spaceship[>..]&, planet : planet::Planet, grav: f32, ss : vec2<i32>) 
+fn draw_spaceships(ctx: ui::Context, spaceship_list : spaceship::Spaceship[>..]&, planet : planet::Planet, grav: f32, ss : vec2<i32>, flags:u8) 
 {
     var counter:u16 = 0;
     var temp: spaceship::Spaceship;
     var list_len:i64 = spaceship_list.len;
     while counter != list_len // display all the spaceships on the screen 
             {
+                if flags ^ 0x01 > 0 {
+                    print("         ----------------         ");
+                    print("spaceship number : ", counter+1);
+                    print("spaceship x : ", spaceship_list[counter].pos.x);
+                    print("spaceship y : ", spaceship_list[counter].pos.y);
+                    print("spaceship force : ", spaceship_list[counter].vel_vec);
+                    
+                
+                }
                 if counter > list_len {break;}
                 temp = spaceship_list[counter];
                 util::wrap(temp, ss);
